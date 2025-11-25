@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Dokumen - SMK Negeri 1 Maluku Tengah</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #2563EB;
+            --primary-dark: #1E40AF;
+            --secondary: #F59E0B;
+            --bg-body: #F1F5F9;
+            --surface: #FFFFFF;
+            --text-main: #1E293B;
+            --text-muted: #64748B;
+            --danger: #EF4444;
+            --success: #10B981;
+            --radius: 12px;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        
+        body { background-color: var(--bg-body); color: var(--text-main); display: flex; min-height: 100vh; overflow-x: hidden; }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 260px;
+            background: #FFFFFF;
+            border-right: 1px solid #E2E8F0;
+            padding: 1.5rem;
+            position: fixed;
+            height: 100vh;
+            left: 0; top: 0;
+            z-index: 50;
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 2.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .brand span { font-size: 1.5rem; }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 0.85rem 1rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: var(--radius);
+            margin-bottom: 0.5rem;
+            transition: all 0.2s;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .nav-item:hover { background: #F1F5F9; color: var(--primary); }
+        .nav-item.active { background: #EFF6FF; color: var(--primary); }
+        .nav-item .material-icons-round { margin-right: 12px; font-size: 1.25rem; }
+
+        /* --- MAIN CONTENT --- */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 2rem;
+            width: 100%;
+            transition: margin 0.3s ease;
+        }
+
+        /* Header Area */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .search-container {
+            background: var(--surface);
+            padding: 0.6rem 1rem;
+            border-radius: 50px;
+            border: 1px solid #E2E8F0;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            max-width: 350px;
+            box-shadow: var(--shadow-sm);
+            transition: box-shadow 0.2s;
+        }
+        
+        .search-container:focus-within { box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); border-color: var(--primary); }
+        .search-container input { border: none; outline: none; width: 100%; margin-left: 10px; font-size: 0.95rem; color: var(--text-main); }
+
+        /* Buttons */
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            text-decoration: none;
+        }
+        .btn:active { transform: scale(0.96); }
+        .btn-primary { background: var(--primary); color: white; box-shadow: 0 4px 6px -2px rgba(37, 99, 235, 0.3); }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-danger { background: #FEE2E2; color: var(--danger); }
+        .btn-danger:hover { background: #FECACA; }
+        .btn-outline { border: 1px solid #E2E8F0; background: white; color: var(--text-main); }
+        .btn-outline:hover { background: #F8FAFC; border-color: #CBD5E1; }
+        .btn-icon { padding: 0.5rem; border-radius: 8px; }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid #F1F5F9;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .stat-icon {
+            width: 48px; height: 48px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            background: #EFF6FF; color: var(--primary);
+        }
+        .stat-info h3 { font-size: 1.5rem; font-weight: 700; color: var(--text-main); }
+        .stat-info p { color: var(--text-muted); font-size: 0.85rem; }
+
+        /* Data List */
+        .data-container {
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            border: 1px solid #E2E8F0;
+        }
+
+        /* Desktop Table */
+        .desktop-table { width: 100%; border-collapse: collapse; }
+        .desktop-table th { background: #F8FAFC; padding: 1rem; text-align: left; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); border-bottom: 1px solid #E2E8F0; }
+        .desktop-table td { padding: 1rem; border-bottom: 1px solid #F1F5F9; vertical-align: middle; }
+        .desktop-table tr:last-child td { border-bottom: none; }
+        .desktop-table tr:hover { background: #FAFAFA; }
+
+        /* Tags */
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; }
+        .badge-cat { background: #E0F2FE; color: #0369A1; }
+        .badge-year { background: #FEF3C7; color: #B45309; }
+
+        /* Actions */
+        .action-group { display: flex; gap: 6px; }
+
+        /* Mobile Cards (Hidden by default) */
+        .mobile-list { display: none; padding: 1rem; gap: 1rem; display: none; flex-direction: column;}
+        .doc-card {
+            background: white; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1rem;
+            display: flex; flex-direction: column; gap: 10px;
+            box-shadow: var(--shadow-sm);
+        }
+        .doc-card-header { display: flex; justify-content: space-between; align-items: flex-start; }
+        .doc-card-title { font-weight: 600; font-size: 1rem; color: var(--text-main); line-height: 1.4; }
+        .doc-card-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+        .doc-card-actions { 
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; border-top: 1px solid #F1F5F9; padding-top: 10px; 
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-box {
+            background: white; padding: 2rem; border-radius: 16px;
+            width: 90%; max-width: 450px;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.3s ease;
+        }
+
+        .modal-preview-box {
+            background: white;
+            width: 95%; height: 90vh;
+            border-radius: 12px;
+            display: flex; flex-direction: column;
+            box-shadow: var(--shadow-lg);
+            animation: zoomIn 0.2s ease;
+        }
+
+        .preview-header {
+            padding: 1rem; border-bottom: 1px solid #E2E8F0;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        
+        .preview-content { flex: 1; background: #E2E8F0; position: relative; }
+        .preview-content iframe { width: 100%; height: 100%; border: none; }
+
+        /* Form Inputs */
+        .form-group { margin-bottom: 1rem; }
+        .form-label { display: block; margin-bottom: 0.4rem; font-size: 0.9rem; font-weight: 500; }
+        .form-input, .form-select { width: 100%; padding: 0.7rem; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 0.95rem; }
+        .form-input:focus { border-color: var(--primary); outline: none; ring: 2px rgba(37,99,235,0.1); }
+
+        /* Utilities & Animations */
+        .hidden { display: none !important; }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes zoomIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        
+        /* Mobile Toggle */
+        .mobile-menu-btn { display: none; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-main); }
+        .toast {
+            position: fixed; bottom: 20px; right: 20px;
+            padding: 1rem 1.5rem; background: #333; color: white;
+            border-radius: 8px; z-index: 2000;
+            transform: translateY(100px); transition: 0.3s;
+        }
+
+        /* RESPONSIVE BREAKPOINTS */
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); width: 280px; }
+            .sidebar.active { transform: translateX(0); box-shadow: 10px 0 30px rgba(0,0,0,0.1); }
+            .main-content { margin-left: 0; padding: 1rem; }
+            .mobile-menu-btn { display: block; }
+            .desktop-table { display: none; } /* Hide table on mobile */
+            .mobile-list { display: flex; } /* Show cards on mobile */
+            .top-bar { flex-direction: column; align-items: stretch; gap: 1rem; }
+            .search-container { max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast" class="toast">Notifikasi</div>
+
+    <nav class="sidebar" id="sidebar">
+        <div class="brand">
+            <span class="material-icons-round">local_library</span> 
+            SMK Admins
+        </div>
+        <div class="nav-item active" onclick="switchPage('dashboard')">
+            <span class="material-icons-round">dashboard</span> Dashboard
+        </div>
+        <div class="nav-item" onclick="switchPage('documents')">
+            <span class="material-icons-round">folder_open</span> Dokumen
+        </div>
+        
+        <div style="margin-top: auto; border-top: 1px solid #E2E8F0; padding-top: 1rem;">
+            <div id="loginBtn" class="nav-item" onclick="openModal('loginModal')">
+                <span class="material-icons-round">lock</span> Login Admin
+            </div>
+            <div id="logoutBtn" class="nav-item hidden" onclick="logout()">
+                <span class="material-icons-round">logout</span> Logout
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+            <button class="mobile-menu-btn" onclick="toggleSidebar()">
+                <span class="material-icons-round">menu</span>
+            </button>
+            <h2 style="font-size: 1.25rem;">Portal Administrasi</h2>
+        </div>
+
+        <section id="dashboardSection">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon"><span class="material-icons-round">description</span></div>
+                    <div class="stat-info">
+                        <h3 id="totalDocs">0</h3>
+                        <p>Total Dokumen</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #ECFDF5; color: var(--success);"><span class="material-icons-round">category</span></div>
+                    <div class="stat-info">
+                        <h3 id="totalCats">0</h3>
+                        <p>Kategori</p>
+                    </div>
+                </div>
+                <div class="stat-card" id="uploadCard" style="cursor: pointer; border: 2px dashed var(--primary);" onclick="switchPage('documents'); if(isAdmin) openModal('uploadModal'); else alert('Login admin dulu!');">
+                    <div class="stat-icon" style="background: white;"><span class="material-icons-round">add</span></div>
+                    <div class="stat-info">
+                        <h3 style="font-size: 1.1rem; color: var(--primary);">Upload Baru</h3>
+                        <p>Klik disini</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="documentsSection" class="hidden">
+            <div class="top-bar">
+                <div class="search-container">
+                    <span class="material-icons-round" style="color: #94A3B8;">search</span>
+                    <input type="text" id="searchInput" placeholder="Cari dokumen..." oninput="filterDocs()">
+                </div>
+                <button class="btn btn-primary admin-only hidden" onclick="openModal('uploadModal')">
+                    <span class="material-icons-round">cloud_upload</span> Upload Dokumen
+                </button>
+            </div>
+
+            <div class="data-container">
+                <table class="desktop-table">
+                    <thead>
+                        <tr>
+                            <th>Judul Dokumen</th>
+                            <th>Kategori</th>
+                            <th>Tahun</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr><td colspan="4" style="text-align:center; padding: 2rem;">Memuat data...</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="mobile-list" id="mobileList">
+                    </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="loginModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3>Login Administrator</h3>
+            <p style="color:var(--text-muted); margin-bottom:1.5rem; font-size:0.9rem;">Masukkan password untuk mengelola dokumen.</p>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label">Password Admin</label>
+                    <input type="password" id="adminPass" class="form-input" placeholder="••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%; justify-content: center;">Masuk Sistem</button>
+                <button type="button" class="btn" style="width:100%; justify-content: center; margin-top:0.5rem; color:var(--text-muted);" onclick="closeModal('loginModal')">Batal</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="uploadModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3>Upload Dokumen</h3>
+            <form onsubmit="handleUpload(event)" style="margin-top: 1rem;">
+                <div class="form-group">
+                    <label class="form-label">Judul</label>
+                    <input type="text" id="upTitle" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Deskripsi Singkat</label>
+                    <input type="text" id="upDesc" class="form-input">
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                    <div class="form-group">
+                        <label class="form-label">Kategori</label>
+                        <select id="upCat" class="form-select" required>
+                            <option>Kurikulum</option><option>Administrasi</option><option>Kesiswaan</option><option>Surat</option><option>Lainnya</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Tahun</label>
+                        <input type="number" id="upYear" class="form-input" value="2024" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">File (Max 5MB)</label>
+                    <input type="file" id="upFile" class="form-input" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%; justify-content: center;">Simpan Data</button>
+                <button type="button" class="btn" style="width:100%; justify-content: center; margin-top:0.5rem;" onclick="closeModal('uploadModal')">Batal</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="previewModal" class="modal-overlay">
+        <div class="modal-preview-box">
+            <div class="preview-header">
+                <h4 id="previewTitle" style="margin:0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60%;">Preview Dokumen</h4>
+                <div style="display: flex; gap: 8px;">
+                    <a id="btnDirectPrint" href="#" target="_blank" class="btn btn-primary">
+                        <span class="material-icons-round" style="font-size: 1.1rem;">print</span> Cetak / Download
+                    </a>
+                    <button class="btn btn-outline" onclick="closeModal('previewModal')">
+                        <span class="material-icons-round">close</span>
+                    </button>
+                </div>
+            </div>
+            <div class="preview-content">
+                <iframe id="previewFrame" src="" allow="autoplay"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- KONFIGURASI URL BACKEND ---
+        // MASUKKAN URL WEB APP GOOGLE SCRIPT ANDA DI SINI
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw9VU9J9lcJPJPUEB-gbqpEvxgqdB9gujL-Ec9igLLocemIyJPMSfgFLAtqfiaDchH_kA/exec'; 
+
+        // State Global
+        let allDocs = [];
+        let isAdmin = false;
+        let currentPass = '';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchDocuments();
+            checkSession();
+        });
+
+        // --- FUNGSI UTAMA ---
+
+        async function fetchDocuments() {
+            showToast('Sedang sinkronisasi data...', '');
+            try {
+                const response = await fetch(`${SCRIPT_URL}?action=getDocuments`);
+                const data = await response.json();
+                allDocs = data;
+                renderData(allDocs);
+                updateStats();
+            } catch (error) {
+                console.error(error);
+                showToast('Gagal koneksi ke server', 'error');
+                document.getElementById('tableBody').innerHTML = '<tr><td colspan="4">Gagal memuat data.</td></tr>';
+            }
+        }
+
+        function renderData(docs) {
+            const tbody = document.getElementById('tableBody');
+            const mobileList = document.getElementById('mobileList');
+            
+            tbody.innerHTML = '';
+            mobileList.innerHTML = '';
+
+            if (docs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:2rem;">Belum ada dokumen.</td></tr>`;
+                mobileList.innerHTML = `<div style="text-align:center; color:gray;">Belum ada dokumen.</div>`;
+                return;
+            }
+
+            docs.forEach(doc => {
+                // Generate Preview URL
+                // Drive URL biasanya format: .../d/FILE_ID/view...
+                // Kita perlu ekstrak ID untuk membuat link preview
+                const fileId = getFileIdFromUrl(doc.fileUrl);
+                const previewUrl = `https://drive.google.com/file/d/${fileId}/preview`;
+                const directPrintUrl = doc.fileUrl; // URL asli biasanya sudah viewable/printable
+
+                // 1. Render Desktop Table
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>
+                        <div style="font-weight:600; color:var(--text-main);">${doc.title}</div>
+                        <div style="font-size:0.85rem; color:var(--text-muted);">${doc.description || '-'}</div>
+                    </td>
+                    <td><span class="badge badge-cat">${doc.category}</span></td>
+                    <td><span class="badge badge-year">${doc.year}</span></td>
+                    <td>
+                        <div class="action-group">
+                            <button class="btn btn-outline btn-icon" onclick="openPreview('${doc.title}', '${fileId}')" title="Preview">
+                                <span class="material-icons-round">visibility</span>
+                            </button>
+                            <a href="${directPrintUrl}" target="_blank" class="btn btn-primary btn-icon" title="Download/Print">
+                                <span class="material-icons-round">download</span>
+                            </a>
+                            ${isAdmin ? `
+                            <button class="btn btn-danger btn-icon" onclick="deleteDoc('${doc.id}', '${doc.fileUrl}')" title="Hapus">
+                                <span class="material-icons-round">delete</span>
+                            </button>` : ''}
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+
+                // 2. Render Mobile Card
+                const card = document.createElement('div');
+                card.className = 'doc-card';
+                card.innerHTML = `
+                    <div class="doc-card-header">
+                        <div class="doc-card-title">${doc.title}</div>
+                        <span class="badge badge-cat">${doc.category}</span>
+                    </div>
+                    <div style="font-size:0.85rem; color:var(--text-muted);">${doc.description || ''}</div>
+                    <div class="doc-card-meta">
+                        <span class="badge badge-year">${doc.year}</span>
+                        <span style="font-size:0.8rem; color:#888;">${doc.timestamp ? doc.timestamp.split(' ')[0] : ''}</span>
+                    </div>
+                    <div class="doc-card-actions">
+                        <button class="btn btn-outline" style="justify-content:center;" onclick="openPreview('${doc.title}', '${fileId}')">
+                            <span class="material-icons-round" style="font-size:1rem; margin-right:5px;">visibility</span> Lihat
+                        </button>
+                         ${isAdmin ? `
+                            <button class="btn btn-danger" style="justify-content:center;" onclick="deleteDoc('${doc.id}', '${doc.fileUrl}')">Hapus</button>
+                         ` : `
+                            <a href="${directPrintUrl}" target="_blank" class="btn btn-primary" style="justify-content:center;">
+                                <span class="material-icons-round" style="font-size:1rem; margin-right:5px;">download</span> Unduh
+                            </a>
+                         `}
+                    </div>
+                `;
+                mobileList.appendChild(card);
+            });
+        }
+
+        // --- PREVIEW LOGIC ---
+        function getFileIdFromUrl(url) {
+            // Regex untuk mengambil ID dari URL Google Drive
+            const match = url.match(/\/d\/(.+?)\//);
+            return match ? match[1] : url;
+        }
+
+        function openPreview(title, fileId) {
+            const previewUrl = `https://drive.google.com/file/d/${fileId}/preview`;
+            const printUrl = `https://drive.google.com/file/d/${fileId}/view`;
+            
+            document.getElementById('previewTitle').textContent = title;
+            document.getElementById('previewFrame').src = previewUrl;
+            document.getElementById('btnDirectPrint').href = printUrl;
+            
+            openModal('previewModal');
+        }
+
+        // --- AUTH & UPLOAD (Sama seperti sebelumnya, disesuaikan UI) ---
+        
+        async function handleLogin(e) {
+            e.preventDefault();
+            const pass = document.getElementById('adminPass').value;
+            showToast('Memeriksa...', '');
+            
+            const res = await fetch(SCRIPT_URL, {
+                method: 'POST', body: JSON.stringify({ action: 'login', password: pass })
+            });
+            const result = await res.json();
+
+            if(result.success) {
+                isAdmin = true;
+                currentPass = pass;
+                localStorage.setItem('adminPass', pass);
+                updateUIAdmin();
+                closeModal('loginModal');
+                showToast('Login Berhasil', 'success');
+                renderData(allDocs); 
+            } else {
+                showToast('Password Salah!', 'error');
+            }
+        }
+
+        function logout() {
+            isAdmin = false;
+            currentPass = '';
+            localStorage.removeItem('adminPass');
+            updateUIAdmin();
+            renderData(allDocs);
+            showToast('Logout Berhasil', '');
+        }
+
+        async function handleUpload(e) {
+            e.preventDefault();
+            const file = document.getElementById('upFile').files[0];
+            if(!file || file.size > 5 * 1024 * 1024) { alert('File maks 5MB'); return; }
+
+            showToast('Mengupload... Jangan tutup halaman.', '');
+            
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = async function() {
+                const base64 = reader.result.split(',')[1];
+                const payload = {
+                    action: 'upload', password: currentPass,
+                    fileData: base64, fileName: file.name, fileType: file.type,
+                    metadata: {
+                        title: document.getElementById('upTitle').value,
+                        description: document.getElementById('upDesc').value,
+                        category: document.getElementById('upCat').value,
+                        year: document.getElementById('upYear').value
+                    }
+                };
+
+                try {
+                    const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+                    const result = await res.json();
+                    if(result.success) {
+                        showToast('Upload Sukses!', 'success');
+                        closeModal('uploadModal');
+                        e.target.reset();
+                        fetchDocuments();
+                    } else { showToast('Gagal: ' + result.error, 'error'); }
+                } catch(err) { showToast('Error Jaringan', 'error'); }
+            };
+        }
+
+        async function deleteDoc(id, url) {
+            if(!confirm('Hapus dokumen ini?')) return;
+            showToast('Menghapus...', '');
+            try {
+                await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'delete', id: id, fileUrl: url, password: currentPass })
+                });
+                showToast('Terhapus', 'success');
+                fetchDocuments();
+            } catch(e) { showToast('Gagal hapus', 'error'); }
+        }
+
+        // --- UTILS ---
+        function checkSession() {
+            const stored = localStorage.getItem('adminPass');
+            if(stored) { document.getElementById('adminPass').value = stored; handleLogin({preventDefault:()=>{}}); }
+        }
+
+        function updateUIAdmin() {
+            const els = document.querySelectorAll('.admin-only');
+            els.forEach(el => el.classList.toggle('hidden', !isAdmin));
+            document.getElementById('loginBtn').classList.toggle('hidden', isAdmin);
+            document.getElementById('logoutBtn').classList.toggle('hidden', !isAdmin);
+        }
+
+        function filterDocs() {
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = allDocs.filter(d => d.title.toLowerCase().includes(q) || d.category.toLowerCase().includes(q));
+            renderData(filtered);
+        }
+
+        function updateStats() {
+            document.getElementById('totalDocs').textContent = allDocs.length;
+            document.getElementById('totalCats').textContent = [...new Set(allDocs.map(d=>d.category))].length;
+        }
+
+        function switchPage(page) {
+            document.getElementById('dashboardSection').classList.toggle('hidden', page !== 'dashboard');
+            document.getElementById('documentsSection').classList.toggle('hidden', page !== 'documents');
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            // Close sidebar on mobile
+            if(window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('active');
+        }
+
+        function showToast(msg, type) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.background = type === 'error' ? 'var(--danger)' : (type === 'success' ? 'var(--success)' : '#333');
+            t.style.transform = 'translateY(0)';
+            setTimeout(() => t.style.transform = 'translateY(100px)', 3000);
+        }
+
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('active'); }
+        window.onclick = e => { if(e.target.classList.contains('modal-overlay')) e.target.style.display = 'none'; }
+    </script>
+</body>
+</html>
